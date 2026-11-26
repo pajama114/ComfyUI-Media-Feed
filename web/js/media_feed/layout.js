@@ -46,9 +46,11 @@ export function installLayout(context) {
   }
   
   function feedCardTopOffset() {
-    // Free panels keep their toolbar above the media, like the top placement.
-    if (state.placement === "top" || state.placement === "free") return DEFAULT_CARD_TOP_OFFSET;
-    return state.feedStyle === "frameless" ? CARD_TOP_OFFSET : DEFAULT_CARD_TOP_OFFSET;
+    // Horizontal feeds keep their toolbar above the media in every style, so
+    // only Frameless side feeds keep the extra room above the first card.
+    return state.feedStyle === "frameless" && SIDE_PLACEMENTS.has(state.placement)
+      ? CARD_TOP_OFFSET
+      : DEFAULT_CARD_TOP_OFFSET;
   }
   
   function viewportHeight() {

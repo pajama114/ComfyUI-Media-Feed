@@ -379,14 +379,6 @@ export function mediaFeedBaseStyles({
       padding-bottom: 20px;
     }
 
-    /* Keep the bottom toolbar from changing the feed's vertical flex geometry. */
-    .cmf-root.cmf-fallback[data-feed-style="frameless"][data-placement="bottom"]:not([data-collapsed="true"]) .cmf-toolbar {
-      position: absolute;
-      right: 10px;
-      bottom: 0;
-      left: 10px;
-    }
-
     .cmf-root[data-feed-style="frameless"][data-placement="top"] .cmf-card,
     .cmf-root[data-feed-style="frameless"][data-placement="top"] .cmf-feed-gap,
     .cmf-root[data-feed-style="frameless"][data-placement="free"][data-orientation="horizontal"] .cmf-card,

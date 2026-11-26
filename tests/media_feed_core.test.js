@@ -465,6 +465,8 @@ test("settings normalization and feed geometry remain bounded", () => {
   state.feedStyle = "default";
   assert.equal(actions.feedCardTopOffset(), 2);
   state.feedStyle = "frameless";
+  assert.equal(actions.feedCardTopOffset(), 2, "Frameless bottom keeps its toolbar above the media");
+  state.placement = "left";
   assert.equal(actions.feedCardTopOffset(), 10);
   state.placement = "top";
   assert.equal(actions.feedCardTopOffset(), 2);
