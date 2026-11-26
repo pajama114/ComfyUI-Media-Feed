@@ -169,6 +169,16 @@ test("free panels stay put when ComfyUI resizes the workspace during a run", () 
   });
 });
 
+test("corner handles use diagonal cursors and edges keep straight ones", () => {
+  const { actions } = createContext();
+  assert.equal(actions.resizeCursor(["top"]), "ns-resize");
+  assert.equal(actions.resizeCursor(["right"]), "ew-resize");
+  assert.equal(actions.resizeCursor(["top", "left"]), "nwse-resize");
+  assert.equal(actions.resizeCursor(["bottom", "right"]), "nwse-resize");
+  assert.equal(actions.resizeCursor(["top", "right"]), "nesw-resize");
+  assert.equal(actions.resizeCursor(["bottom", "left"]), "nesw-resize");
+});
+
 test("dropping near a workspace edge targets the closest dock", () => {
   const { actions } = createContext();
   const workspace = { left: 100, top: 50, right: 1100, bottom: 850 };

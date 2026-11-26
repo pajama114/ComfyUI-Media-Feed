@@ -18,6 +18,8 @@ import {
 } from "./constants.js";
 
 const EDGES = ["top", "right", "bottom", "left"];
+// Corners combine their two edges and appear only on free panels.
+const CORNERS = ["top-left", "top-right", "bottom-right", "bottom-left"];
 const OUTWARD = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
 // Mirror the docked-placement offsets in styles/base.js for the dock preview.
 const SIDE_OUTSET = 5;
@@ -33,7 +35,7 @@ function clamp(value, min, max) {
 }
 
 // Moves and resizes the floating panel. Docked panels resize from the edge
-// facing the canvas; free panels resize from every edge and keep their
+// facing the canvas; free panels resize from every edge and corner and keep their
 // position as workspace fractions.
 export function installPanelDrag(context) {
   const { ICONS, state, runtime, actions } = context;
@@ -233,34 +235,46 @@ export function installPanelDrag(context) {
     return vertical ? edge === "left" || edge === "right" : edge === "top" || edge === "bottom";
   }
 
+  // Free panels keep the sides opposite the dragged edges still. Docked
+  // panels are anchored by CSS.
+  function anchoredPosition(edges, start, width, height) {
+    return {
+      left: edges.includes("left") ? start.right - width : start.left,
+      top: edges.includes("top") ? start.bottom - height : start.top,
+    };
+  }
+
   function resizeTo(event) {
-    const [outwardX, outwardY] = OUTWARD[drag.edge];
-    const outward = (event.clientX - drag.startX) * outwardX + (event.clientY - drag.startY) * outwardY;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    const outward = (edge) => dx * OUTWARD[edge][0] + dy * OUTWARD[edge][1];
     const start = drag.rect;
+    const thicknessEdge = drag.edges.find(isThicknessEdge);
 
-    if (isThicknessEdge(drag.edge)) {
-      const itemHeight = actions.normalizeThumbnailHeight(Math.round(drag.startItemHeight + outward));
+    if (thicknessEdge) {
+      const itemHeight = actions.normalizeThumbnailHeight(Math.round(drag.startItemHeight + outward(thicknessEdge)));
       if (itemHeight !== state.itemHeight) actions.setThumbnailHeight(itemHeight, { save: false });
-      if (state.placement !== "free") return;
-      // Docked panels are anchored by CSS; free panels keep the opposite edge still.
-      const rect = floatingRoot().getBoundingClientRect();
-      setFreePanelPixels({
-        left: drag.edge === "left" ? start.right - rect.width : start.left,
-        top: drag.edge === "top" ? start.bottom - rect.height : start.top,
-      });
-      return;
     }
-
     if (state.placement !== "free") return;
+
     const ws = workspaceRect();
-    const limits = freeLengthLimits(ws);
-    const startLength = isVerticalFreePanel() ? start.height : start.width;
-    const length = clamp(startLength + outward, limits.min, limits.max);
-    setFreePanelPixels({
-      left: drag.edge === "left" ? start.right - length : start.left,
-      top: drag.edge === "top" ? start.bottom - length : start.top,
-      length,
-    }, ws);
+    const vertical = isVerticalFreePanel();
+    const lengthEdge = drag.edges.find((edge) => !isThicknessEdge(edge));
+    let length;
+    if (lengthEdge) {
+      const limits = freeLengthLimits(ws);
+      length = clamp((vertical ? start.height : start.width) + outward(lengthEdge), limits.min, limits.max);
+    }
+    // The thickness follows the content, so measure it after any size change.
+    const rect = floatingRoot().getBoundingClientRect();
+    const width = !vertical && length !== undefined ? length : rect.width;
+    const height = vertical && length !== undefined ? length : rect.height;
+    setFreePanelPixels({ ...anchoredPosition(drag.edges, start, width, height), length }, ws);
+  }
+
+  function resizeCursor(edges) {
+    if (edges.length === 1) return edges[0] === "left" || edges[0] === "right" ? "ew-resize" : "ns-resize";
+    return edges.includes("top") === edges.includes("left") ? "nwse-resize" : "nesw-resize";
   }
 
   function setDraggingState(kind, cursor) {
@@ -283,7 +297,7 @@ export function installPanelDrag(context) {
     endDrag({ cancel: true });
   }
 
-  function beginDrag(event, element, kind, edge = "") {
+  function beginDrag(event, element, kind, edges = []) {
     const root = floatingRoot();
     if (drag || !root || event.button !== 0 || root.dataset.collapsed === "true") return;
     event.preventDefault();
@@ -291,7 +305,7 @@ export function installPanelDrag(context) {
     const rect = root.getBoundingClientRect();
     drag = {
       kind,
-      edge,
+      edges,
       element,
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -309,7 +323,7 @@ export function installPanelDrag(context) {
     element.setPointerCapture?.(event.pointerId);
     if (kind === "resize") {
       element.dataset.active = "true";
-      setDraggingState("resize", edge === "left" || edge === "right" ? "ew-resize" : "ns-resize");
+      setDraggingState("resize", resizeCursor(edges));
     }
     window.addEventListener("keydown", handleDragKeydown, true);
   }
@@ -370,17 +384,14 @@ export function installPanelDrag(context) {
     actions.saveFreePanel();
   }
 
-  function resetThickness(edge) {
-    if (!isThicknessEdge(edge)) return;
+  function resetThickness(edges) {
+    if (!edges.some(isThicknessEdge)) return;
     const root = floatingRoot();
     const start = root.getBoundingClientRect();
     actions.setThumbnailHeight(DEFAULT_ITEM_HEIGHT);
     if (state.placement !== "free") return;
     const rect = root.getBoundingClientRect();
-    setFreePanelPixels({
-      left: edge === "left" ? start.right - rect.width : start.left,
-      top: edge === "top" ? start.bottom - rect.height : start.top,
-    });
+    setFreePanelPixels(anchoredPosition(edges, start, rect.width, rect.height));
     actions.saveFreePanel();
   }
 
@@ -410,17 +421,18 @@ export function installPanelDrag(context) {
       beginDrag(event, spacer, "move");
     });
 
-    for (const edge of EDGES) {
+    for (const edge of [...EDGES, ...CORNERS]) {
+      const edges = edge.split("-");
       const handle = document.createElement("div");
-      handle.className = "cmf-resize-handle";
+      handle.className = edges.length > 1 ? "cmf-resize-handle cmf-resize-corner" : "cmf-resize-handle";
       handle.dataset.edge = edge;
       handle.setAttribute("aria-hidden", "true");
       handle.title = "Drag to resize";
       root.appendChild(handle);
-      bindDragElement(handle, (event) => beginDrag(event, handle, "resize", edge));
+      bindDragElement(handle, (event) => beginDrag(event, handle, "resize", edges));
       handle.addEventListener("dblclick", (event) => {
         event.stopPropagation();
-        resetThickness(edge);
+        resetThickness(edges);
       });
     }
   }
@@ -429,5 +441,6 @@ export function installPanelDrag(context) {
     applyFreePanelGeometry,
     bindFloatingPanelFrame,
     dockTargetAt,
+    resizeCursor,
   });
 }
