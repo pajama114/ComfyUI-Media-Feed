@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "Position",
-    "tooltip": "Choisissez l’emplacement du panneau flottant Media Feed.",
+    "tooltip": "Choisissez l’emplacement du panneau flottant Media Feed. Faites glisser la poignée de sa barre d’outils pour le déplacer où vous voulez, ou faites glisser ses bords pour le redimensionner.",
     "options": {
       "Bottom": "En bas",
       "Top": "En haut",
       "Left": "À gauche",
       "Right": "À droite",
+      "Free": "Libre",
       "bottom": "En bas",
       "top": "En haut",
       "left": "À gauche",
-      "right": "À droite"
+      "right": "À droite",
+      "free": "Libre"
     }
   },
   "comfyui-media-feed_follow-latest": {

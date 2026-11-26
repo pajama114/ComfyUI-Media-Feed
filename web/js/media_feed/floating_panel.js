@@ -29,6 +29,7 @@ export function installFloatingPanel(context) {
     document.body.appendChild(root);
     const view = createView(root, "floating");
     runtime.floatingView = view;
+    actions.bindFloatingPanelFrame(view);
   
     const collapseButton = root.querySelector(".cmf-collapse");
     collapseButton.hidden = false;
@@ -45,11 +46,13 @@ export function installFloatingPanel(context) {
       const collapsed = root.dataset.collapsed === "true";
       root.dataset.collapsed = String(!collapsed);
       syncCollapseButton(!collapsed);
+      scheduleFloatingPanelBoundsUpdate();
     });
     root.addEventListener("click", () => {
       if (root.dataset.collapsed !== "true") return;
       root.dataset.collapsed = "false";
       syncCollapseButton(false);
+      scheduleFloatingPanelBoundsUpdate();
     });
   
     return view;
@@ -211,6 +214,7 @@ export function installFloatingPanel(context) {
     root.style.setProperty("--cmf-safe-bottom", `${Math.round(bottomInset)}px`);
     root.style.setProperty("--cmf-safe-top", `${FALLBACK_MIN_TOP_INSET}px`);
     updateFloatingTopControlsInset(root);
+    actions.applyFreePanelGeometry(root, rect);
   }
   
   function scheduleFloatingPanelBoundsUpdate() {

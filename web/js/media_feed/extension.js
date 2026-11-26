@@ -5,6 +5,7 @@ import {
   VIEWER_FIT_SCALE_MIN,
   VIEWER_FIT_SCALE_MAX,
   VIEWER_FIT_SCALE_STEP,
+  PLACEMENT_SETTING_ID,
 } from "./constants.js";
 
 export function createMediaFeedExtension(context) {
@@ -53,7 +54,7 @@ export function createMediaFeedExtension(context) {
     name: EXTENSION_NAME,
     settings: [
       {
-        id: "comfyui-media-feed.placement",
+        id: PLACEMENT_SETTING_ID,
         name: "Placement",
         type: "combo",
         defaultValue: loadSavedPlacement(),
@@ -62,10 +63,11 @@ export function createMediaFeedExtension(context) {
           { text: "Top", value: "top" },
           { text: "Left", value: "left" },
           { text: "Right", value: "right" },
+          { text: "Free", value: "free" },
         ],
         category: ["Media Feed", "Panel", "Placement"],
         sortOrder: 420,
-        tooltip: "Choose where the floating Media Feed panel appears.",
+        tooltip: "Choose where the floating Media Feed panel appears. Drag the grip on its toolbar to move it anywhere, or drag its edges to resize it.",
         onChange: (newValue) => {
           runtime.placementSettingSeen = true;
           setPlacement(newValue);

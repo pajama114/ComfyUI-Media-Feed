@@ -77,7 +77,20 @@ export const VIEWER_NAV_PLAYBACK_DELAY_MS = 200;
 export const VIEWER_NEW_MEDIA_HIGHLIGHT_MS = 3000;
 export const VIEWER_METADATA_LOADING_DELAY_MS = 120;
 export const SIDE_PLACEMENTS = new Set(["left", "right"]);
-export const PLACEMENTS = new Set(["top", "right", "bottom", "left"]);
+export const DOCKED_PLACEMENTS = new Set(["top", "right", "bottom", "left"]);
+export const PLACEMENTS = new Set([...DOCKED_PLACEMENTS, "free"]);
+export const FREE_PANEL_ORIENTATIONS = new Set(["horizontal", "vertical"]);
+// Free placement is stored as fractions of the window so it follows window resizes.
+export const DEFAULT_FREE_PANEL = Object.freeze({ x: 0.25, y: 0.4, length: 0.5, orientation: "horizontal", dock: DEFAULT_PLACEMENT });
+export const FREE_PANEL_MIN_LENGTH = Object.freeze({ horizontal: 480, vertical: 240 });
+// Undocked panels start no longer than this share of the workspace.
+export const FREE_PANEL_UNDOCK_MAX_RATIO = 0.6;
+// Docked panels move only after a deliberate drag; free panels follow at once.
+export const PANEL_UNDOCK_THRESHOLD = 24;
+export const PANEL_MOVE_THRESHOLD = 3;
+export const PANEL_DOCK_SNAP_DISTANCE = 48;
+export const PANEL_KEYBOARD_STEP = 10;
+export const PANEL_KEYBOARD_LARGE_STEP = 50;
 export const METADATA_POSITIONS = new Set(["left", "right"]);
 export const FEED_STYLES = new Set(["default", "frameless", "compact"]);
 export const MEDIA_SCOPES = new Set(["all", "current-tab"]);
@@ -86,6 +99,7 @@ export const STORAGE_KEYS = {
   itemHeight: "comfyui-media-feed:item-height",
   historyLimit: "comfyui-media-feed:history-limit",
   placement: "comfyui-media-feed:placement",
+  freePanel: "comfyui-media-feed:free-panel",
   showPrompts: "comfyui-media-feed:show-prompts",
   showComfyProgress: "comfyui-media-feed:show-comfy-progress",
   scaleViewerMedia: "comfyui-media-feed:scale-viewer-media",
@@ -106,6 +120,7 @@ export const STORAGE_KEYS = {
 };
 export const SESSION_ITEMS_STORAGE_KEY = "comfyui-media-feed:session-items";
 export const SESSION_ITEMS_VERSION = 1;
+export const PLACEMENT_SETTING_ID = "comfyui-media-feed.placement";
 export const SHOW_PROMPTS_SETTING_ID = "comfyui-media-feed.show-prompts";
 export const SCALE_VIEWER_MEDIA_SETTING_ID = "comfyui-media-feed.scale-viewer-media";
 export const IMAGE_EXTENSIONS = new Set(["avif", "bmp", "gif", "jpeg", "jpg", "png", "webp"]);

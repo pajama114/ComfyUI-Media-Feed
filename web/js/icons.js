@@ -1,6 +1,16 @@
 export const ICONS = {
   compare: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="5.5" height="16" rx="1"/><rect x="17" y="4" width="5.5" height="16" rx="1"/><path d="M12 2v4M12 10v4M12 18v4"/></svg>`,
   link: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>`,
+  grip: `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="6" r="1.6" fill="currentColor" stroke="none"></circle>
+      <circle cx="15" cy="6" r="1.6" fill="currentColor" stroke="none"></circle>
+      <circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
+      <circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
+      <circle cx="9" cy="18" r="1.6" fill="currentColor" stroke="none"></circle>
+      <circle cx="15" cy="18" r="1.6" fill="currentColor" stroke="none"></circle>
+    </svg>
+  `,
   grid: `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3" y="3" width="7" height="7" rx="1"></rect>

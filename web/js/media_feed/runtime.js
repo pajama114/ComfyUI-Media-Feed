@@ -20,6 +20,7 @@ export function createMediaFeedRuntime() {
     floatingTopProgressElements: [],
     floatingBoundsAnimationFrame: 0,
     floatingBoundsWindowListenerAdded: false,
+    panelDockPreview: null,
     setupComplete: false,
     placementSettingSeen: false,
     promptSettingSeen: false,

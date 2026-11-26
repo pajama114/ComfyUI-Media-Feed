@@ -68,8 +68,9 @@ Browse recent outputs, inspect metadata, compare generations, and save favorites
 - **Feed controls** — Filter by media type, automatically follow new outputs,
   show all workflow tabs or only the current one, and optionally exclude
   Preview node media.
-- **Workspace customization** — Place the feed on any of the four canvas edges,
-  resize thumbnails, and choose Default, Frameless, or Compact styling. Compact
+- **Workspace customization** — Place the feed on any of the four canvas edges
+  or drag it by its toolbar grip to float anywhere on the canvas, resize it by
+  dragging its edges, and choose Default, Frameless, or Compact styling. Compact
   reveals controls outside the media on hover, keeps scrollbars hidden, and hides
   the feed when its history is empty. The feed follows ComfyUI themes and provides
   localized settings.

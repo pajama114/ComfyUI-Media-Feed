@@ -359,6 +359,10 @@ export function installFeedView(context) {
     root.dataset.placement = state.placement;
     if (!root.classList?.contains("cmf-fallback")) return;
     root.dataset.orientation = isVerticalPlacement() ? "vertical" : "horizontal";
+    // Docked panels resize only from the edge facing the canvas.
+    root.dataset.resizeEdges = state.placement === "free"
+      ? "top right bottom left"
+      : { bottom: "top", top: "bottom", left: "right", right: "left" }[state.placement];
   }
   
   function updateViews(scrollToLatest, prependedCount = 0) {

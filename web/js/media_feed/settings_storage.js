@@ -57,6 +57,15 @@ export function installSettingsStorage(context) {
   const applyLoopAudio = (...args) => actions.applyLoopAudio(...args);
   const buildViewUrl = (...args) => actions.buildViewUrl(...args);
   const mediaKey = (...args) => actions.mediaKey(...args);
+  function loadSavedFreePanel() {
+    try {
+      const saved = window.localStorage?.getItem(STORAGE_KEYS.freePanel);
+      return actions.normalizeFreePanel(saved ? JSON.parse(saved) : null);
+    } catch {
+      return actions.normalizeFreePanel(null);
+    }
+  }
+
   function loadSavedPlacement() {
     try {
       return normalizePlacement(window.localStorage?.getItem(STORAGE_KEYS.placement));
@@ -327,6 +336,7 @@ export function installSettingsStorage(context) {
       applyThumbnailHeight(DEFAULT_ITEM_HEIGHT);
     }
   
+    actions.applyFreePanel(loadSavedFreePanel());
     if (!runtime.placementSettingSeen) applyPlacement(loadSavedPlacement());
     if (!runtime.promptSettingSeen) applyShowPrompts(loadSavedShowPrompts());
     if (!runtime.showComfyProgressSettingSeen) applyShowComfyProgress(loadSavedShowComfyProgress());
@@ -356,6 +366,14 @@ export function installSettingsStorage(context) {
     }
   }
   
+  function saveFreePanel() {
+    try {
+      window.localStorage?.setItem(STORAGE_KEYS.freePanel, JSON.stringify(state.freePanel));
+    } catch {
+      // Ignore storage failures; the feed should keep working with in-memory settings.
+    }
+  }
+
   function savePlacement() {
     try {
       window.localStorage?.setItem(STORAGE_KEYS.placement, state.placement);
@@ -503,6 +521,7 @@ export function installSettingsStorage(context) {
   
   Object.assign(actions, {
     loadSavedPlacement,
+    loadSavedFreePanel,
     loadSavedShowPrompts,
     loadSavedShowComfyProgress,
     loadSavedScaleViewerMedia,
@@ -529,6 +548,7 @@ export function installSettingsStorage(context) {
     loadSettings,
     saveThumbnailHeight,
     savePlacement,
+    saveFreePanel,
     saveShowPrompts,
     saveShowComfyProgress,
     saveScaleViewerMedia,

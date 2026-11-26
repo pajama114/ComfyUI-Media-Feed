@@ -102,6 +102,26 @@ export function mediaFeedBaseStyles({
       bottom: var(--cmf-safe-right-bottom);
     }
 
+    /* Free placement: the panel positions these values inside the workspace. */
+    .cmf-root.cmf-fallback[data-placement="free"] {
+      top: var(--cmf-free-top, 40vh);
+      right: auto;
+      bottom: auto;
+      left: var(--cmf-free-left, 25vw);
+    }
+
+    .cmf-root.cmf-fallback[data-placement="free"][data-orientation="horizontal"] {
+      width: var(--cmf-free-length, 50vw);
+    }
+
+    .cmf-root.cmf-fallback[data-placement="free"][data-orientation="vertical"] {
+      height: var(--cmf-free-length, 50vh);
+    }
+
+    .cmf-root.cmf-fallback[data-dragging="move"] {
+      opacity: 0.85;
+    }
+
     .cmf-root.cmf-fallback[data-orientation="vertical"] .cmf-toolbar {
       flex-wrap: wrap;
       align-content: flex-start;
@@ -238,12 +258,20 @@ export function mediaFeedBaseStyles({
       right: calc(var(--cmf-edge-right) - var(--cmf-side-outset));
     }
 
+    .cmf-root.cmf-fallback[data-collapsed="true"][data-placement="free"] {
+      top: var(--cmf-free-top, 40vh);
+      left: var(--cmf-free-left, 25vw);
+      width: 132px;
+      height: 44px;
+    }
+
     .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-viewport,
     .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-feed-frame,
     .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-toolbar-media-controls,
     .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-size-control,
     .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-clear,
-    .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-spacer {
+    .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-spacer,
+    .cmf-root.cmf-fallback[data-collapsed="true"] .cmf-move-handle {
       display: none;
     }
 
@@ -313,7 +341,8 @@ export function mediaFeedBaseStyles({
     .cmf-root[data-feed-style="frameless"] .cmf-batch-mode,
     .cmf-root[data-feed-style="frameless"] .cmf-size-control,
     .cmf-root[data-feed-style="frameless"] .cmf-clear,
-    .cmf-root[data-feed-style="frameless"] .cmf-collapse {
+    .cmf-root[data-feed-style="frameless"] .cmf-collapse,
+    .cmf-root[data-feed-style="frameless"] .cmf-move-handle {
       pointer-events: auto;
     }
 
@@ -359,7 +388,9 @@ export function mediaFeedBaseStyles({
     }
 
     .cmf-root[data-feed-style="frameless"][data-placement="top"] .cmf-card,
-    .cmf-root[data-feed-style="frameless"][data-placement="top"] .cmf-feed-gap {
+    .cmf-root[data-feed-style="frameless"][data-placement="top"] .cmf-feed-gap,
+    .cmf-root[data-feed-style="frameless"][data-placement="free"][data-orientation="horizontal"] .cmf-card,
+    .cmf-root[data-feed-style="frameless"][data-placement="free"][data-orientation="horizontal"] .cmf-feed-gap {
       top: 2px;
     }
 
@@ -373,6 +404,89 @@ export function mediaFeedBaseStyles({
     .cmf-spacer {
       flex: 1;
     }
+
+    .cmf-root.cmf-fallback[data-feed-style="default"][data-orientation="horizontal"] .cmf-spacer {
+      align-self: stretch;
+      cursor: grab;
+    }
+
+    .cmf-move-handle {
+      border-color: transparent;
+      background: transparent;
+      color: var(--cmf-muted);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .cmf-move-handle:focus-visible {
+      outline: 2px solid var(--cmf-accent);
+      outline-offset: 1px;
+      background: var(--cmf-button-hover);
+    }
+
+    /* Edge handles overlay the panel padding, so they never shift media. */
+    .cmf-resize-handle {
+      position: absolute;
+      z-index: 4;
+      display: none;
+      pointer-events: auto;
+      touch-action: none;
+      transition: background-color 120ms ease;
+    }
+
+    .cmf-resize-handle:is([data-edge="top"], [data-edge="bottom"]) {
+      right: 0;
+      left: 0;
+      height: 5px;
+      cursor: ns-resize;
+    }
+
+    .cmf-resize-handle:is([data-edge="left"], [data-edge="right"]) {
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      cursor: ew-resize;
+    }
+
+    .cmf-resize-handle[data-edge="top"] { top: 0; }
+    .cmf-resize-handle[data-edge="bottom"] { bottom: 0; }
+    .cmf-resize-handle[data-edge="left"] { left: 0; }
+    .cmf-resize-handle[data-edge="right"] { right: 0; }
+
+    .cmf-root.cmf-fallback:not([data-collapsed="true"])[data-resize-edges~="top"] .cmf-resize-handle[data-edge="top"],
+    .cmf-root.cmf-fallback:not([data-collapsed="true"])[data-resize-edges~="right"] .cmf-resize-handle[data-edge="right"],
+    .cmf-root.cmf-fallback:not([data-collapsed="true"])[data-resize-edges~="bottom"] .cmf-resize-handle[data-edge="bottom"],
+    .cmf-root.cmf-fallback:not([data-collapsed="true"])[data-resize-edges~="left"] .cmf-resize-handle[data-edge="left"] {
+      display: block;
+    }
+
+    .cmf-resize-handle:hover,
+    .cmf-resize-handle[data-active="true"] {
+      background: color-mix(in srgb, var(--cmf-accent) 45%, transparent);
+    }
+
+    .cmf-dock-preview {
+      position: fixed;
+      z-index: 9;
+      box-sizing: border-box;
+      border: 2px dashed var(--p-primary-color, var(--comfy-accent, #4db6ac));
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--p-primary-color, var(--comfy-accent, #4db6ac)) 14%, transparent);
+      pointer-events: none;
+    }
+
+    .cmf-dock-preview[hidden] {
+      display: none;
+    }
+
+    :root[data-cmf-drag-cursor],
+    :root[data-cmf-drag-cursor] * {
+      user-select: none;
+    }
+
+    :root[data-cmf-drag-cursor="grabbing"] * { cursor: grabbing !important; }
+    :root[data-cmf-drag-cursor="ns-resize"] * { cursor: ns-resize !important; }
+    :root[data-cmf-drag-cursor="ew-resize"] * { cursor: ew-resize !important; }
 
     .cmf-size-control {
       display: inline-flex;

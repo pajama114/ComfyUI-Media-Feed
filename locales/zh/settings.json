@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "位置",
-    "tooltip": "选择浮动Media Feed面板的显示位置。",
+    "tooltip": "选择 Media Feed 浮动面板的显示位置。拖动工具栏上的手柄可将其移动到任意位置，拖动面板边缘可调整大小。",
     "options": {
       "Bottom": "底部",
       "Top": "顶部",
       "Left": "左侧",
       "Right": "右侧",
+      "Free": "自由位置",
       "bottom": "底部",
       "top": "顶部",
       "left": "左侧",
-      "right": "右侧"
+      "right": "右侧",
+      "free": "自由位置"
     }
   },
   "comfyui-media-feed_follow-latest": {

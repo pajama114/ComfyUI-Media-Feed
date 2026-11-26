@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "위치",
-    "tooltip": "플로팅 Media Feed 패널이 표시될 위치를 선택합니다.",
+    "tooltip": "플로팅 Media Feed 패널이 표시될 위치를 선택합니다. 도구 모음의 핸들을 드래그하면 원하는 곳으로 옮길 수 있고, 패널 가장자리를 드래그하면 크기를 조절할 수 있습니다.",
     "options": {
       "Bottom": "아래",
       "Top": "위",
       "Left": "왼쪽",
       "Right": "오른쪽",
+      "Free": "자유 배치",
       "bottom": "아래",
       "top": "위",
       "left": "왼쪽",
-      "right": "오른쪽"
+      "right": "오른쪽",
+      "free": "자유 배치"
     }
   },
   "comfyui-media-feed_follow-latest": {

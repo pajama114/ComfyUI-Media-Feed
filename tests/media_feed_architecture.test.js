@@ -10,6 +10,7 @@ import { installFeedView } from "../web/js/media_feed/feed_view.js";
 import { installFloatingPanel } from "../web/js/media_feed/floating_panel.js";
 import { installLayout } from "../web/js/media_feed/layout.js";
 import { installMediaItems } from "../web/js/media_feed/media_items.js";
+import { installPanelDrag } from "../web/js/media_feed/panel_drag.js";
 import { createMediaFeedRuntime } from "../web/js/media_feed/runtime.js";
 import { installSettings } from "../web/js/media_feed/settings.js";
 import { installSettingsStorage } from "../web/js/media_feed/settings_storage.js";
@@ -38,6 +39,7 @@ const installers = [
   installCards,
   installFeedView,
   installFloatingPanel,
+  installPanelDrag,
   installWorkflowTracking,
 ];
 

@@ -10,6 +10,7 @@ import { installFeedView } from "./media_feed/feed_view.js";
 import { installFloatingPanel } from "./media_feed/floating_panel.js";
 import { installLayout } from "./media_feed/layout.js";
 import { installMediaItems } from "./media_feed/media_items.js";
+import { installPanelDrag } from "./media_feed/panel_drag.js";
 import { createMediaFeedRuntime } from "./media_feed/runtime.js";
 import { installSettings } from "./media_feed/settings.js";
 import { installSettingsStorage } from "./media_feed/settings_storage.js";
@@ -53,6 +54,7 @@ installFavorites(context);
 installCards(context);
 installFeedView(context);
 installFloatingPanel(context);
+installPanelDrag(context);
 installWorkflowTracking(context);
 
 app.registerExtension(createMediaFeedExtension(context));

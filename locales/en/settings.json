@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "Placement",
-    "tooltip": "Choose where the floating Media Feed panel appears.",
+    "tooltip": "Choose where the floating Media Feed panel appears. Drag the grip on its toolbar to move it anywhere, or drag its edges to resize it.",
     "options": {
       "Bottom": "Bottom",
       "Top": "Top",
       "Left": "Left",
       "Right": "Right",
+      "Free": "Free",
       "bottom": "Bottom",
       "top": "Top",
       "left": "Left",
-      "right": "Right"
+      "right": "Right",
+      "free": "Free"
     }
   },
   "comfyui-media-feed_follow-latest": {

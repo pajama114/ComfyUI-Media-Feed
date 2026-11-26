@@ -468,6 +468,8 @@ test("settings normalization and feed geometry remain bounded", () => {
   assert.equal(actions.feedCardTopOffset(), 10);
   state.placement = "top";
   assert.equal(actions.feedCardTopOffset(), 2);
+  state.placement = "free";
+  assert.equal(actions.feedCardTopOffset(), 2);
 });
 
 test("Compact persists alongside existing feed styles and uses Default media geometry", () => {
@@ -481,7 +483,7 @@ test("Compact persists alongside existing feed styles and uses Default media geo
     }
     assert.equal(actions.normalizeFeedStyle("unknown"), "default");
 
-    for (const placement of ["top", "bottom", "left", "right"]) {
+    for (const placement of ["top", "bottom", "left", "right", "free"]) {
       state.placement = placement;
       for (const size of [96, 143, 220]) {
         actions.applyThumbnailHeight(size);

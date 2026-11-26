@@ -64,9 +64,10 @@ export function installSettings(context) {
   const syncViewerItems = (...args) => actions.syncViewerItems(...args);
   const trimItemsToHistoryLimit = (...args) => actions.trimItemsToHistoryLimit(...args);
   const saveSessionItems = (...args) => actions.saveSessionItems(...args);
-  function setThumbnailHeight(nextHeight) {
+  // Edge dragging previews every step and persists only the released size.
+  function setThumbnailHeight(nextHeight, { save = true } = {}) {
     applyThumbnailHeight(nextHeight);
-    saveThumbnailHeight();
+    if (save) saveThumbnailHeight();
     updateViews(false);
   }
   
@@ -227,7 +228,13 @@ export function installSettings(context) {
   }
   
   function setPlacement(nextPlacement) {
+    const previousPlacement = state.placement;
     applyPlacement(nextPlacement);
+    if (state.placement === "free" && previousPlacement !== "free") {
+      // Remember where a free panel returns to when its grip is double-clicked.
+      state.freePanel = { ...state.freePanel, dock: actions.normalizeDockedPlacement(previousPlacement) };
+      actions.saveFreePanel();
+    }
     savePlacement();
     if (runtime.setupComplete) syncFloatingPanel();
     updateViews(false);

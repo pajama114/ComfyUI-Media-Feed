@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "Position",
-    "tooltip": "Wählen Sie aus, wo das schwebende Media-Feed-Bedienfeld angezeigt wird.",
+    "tooltip": "Legt fest, wo das schwebende Media-Feed-Panel erscheint. Ziehen Sie den Griff in der Werkzeugleiste, um es beliebig zu verschieben, oder ziehen Sie an den Rändern, um die Größe zu ändern.",
     "options": {
       "Bottom": "Unten",
       "Top": "Oben",
       "Left": "Links",
       "Right": "Rechts",
+      "Free": "Frei",
       "bottom": "Unten",
       "top": "Oben",
       "left": "Links",
-      "right": "Rechts"
+      "right": "Rechts",
+      "free": "Frei"
     }
   },
   "comfyui-media-feed_follow-latest": {

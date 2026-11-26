@@ -24,6 +24,9 @@ import {
   VIEWER_FIT_SCALE_STEP,
   SIDE_PLACEMENTS,
   PLACEMENTS,
+  DOCKED_PLACEMENTS,
+  DEFAULT_FREE_PANEL,
+  FREE_PANEL_ORIENTATIONS,
   METADATA_POSITIONS,
   METADATA_WIDTH_MIN,
   FEED_STYLES,
@@ -43,7 +46,8 @@ export function installLayout(context) {
   }
   
   function feedCardTopOffset() {
-    if (state.placement === "top") return DEFAULT_CARD_TOP_OFFSET;
+    // Free panels keep their toolbar above the media, like the top placement.
+    if (state.placement === "top" || state.placement === "free") return DEFAULT_CARD_TOP_OFFSET;
     return state.feedStyle === "frameless" ? CARD_TOP_OFFSET : DEFAULT_CARD_TOP_OFFSET;
   }
   
@@ -73,6 +77,30 @@ export function installLayout(context) {
     return PLACEMENTS.has(placement) ? placement : DEFAULT_PLACEMENT;
   }
   
+  function normalizeDockedPlacement(nextPlacement) {
+    const placement = String(nextPlacement || "").toLowerCase();
+    return DOCKED_PLACEMENTS.has(placement) ? placement : DEFAULT_PLACEMENT;
+  }
+
+  function normalizeFraction(value, fallback, max = 1) {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(max, Math.max(0, number)) : fallback;
+  }
+
+  // Pixel bounds depend on the current workspace and are applied by the panel.
+  function normalizeFreePanel(nextPanel) {
+    const panel = nextPanel && typeof nextPanel === "object" ? nextPanel : {};
+    const orientation = String(panel.orientation || "").toLowerCase();
+    const length = normalizeFraction(panel.length, DEFAULT_FREE_PANEL.length);
+    return {
+      x: normalizeFraction(panel.x, DEFAULT_FREE_PANEL.x),
+      y: normalizeFraction(panel.y, DEFAULT_FREE_PANEL.y),
+      length: length > 0 ? length : DEFAULT_FREE_PANEL.length,
+      orientation: FREE_PANEL_ORIENTATIONS.has(orientation) ? orientation : DEFAULT_FREE_PANEL.orientation,
+      dock: normalizeDockedPlacement(panel.dock),
+    };
+  }
+
   function normalizeMetadataPosition(nextPosition) {
     const position = String(nextPosition || "").toLowerCase();
     return METADATA_POSITIONS.has(position) ? position : DEFAULT_METADATA_POSITION;
@@ -118,6 +146,7 @@ export function installLayout(context) {
   }
   
   function isVerticalPlacement(placement = state.placement) {
+    if (placement === "free") return state.freePanel.orientation === "vertical";
     return SIDE_PLACEMENTS.has(placement);
   }
   
@@ -133,6 +162,10 @@ export function installLayout(context) {
   
   function applyPlacement(nextPlacement) {
     state.placement = normalizePlacement(nextPlacement);
+  }
+
+  function applyFreePanel(nextPanel) {
+    state.freePanel = normalizeFreePanel(nextPanel);
   }
   
   function applyShowPrompts(nextValue) {
@@ -213,6 +246,8 @@ export function installLayout(context) {
     horizontalContentWidth,
     normalizeThumbnailHeight,
     normalizePlacement,
+    normalizeDockedPlacement,
+    normalizeFreePanel,
     normalizeMetadataPosition,
     normalizeMetadataWidth,
     normalizeFeedStyle,
@@ -225,6 +260,7 @@ export function installLayout(context) {
     isVerticalView,
     applyThumbnailHeight,
     applyPlacement,
+    applyFreePanel,
     applyShowPrompts,
     applyShowComfyProgress,
     applyScaleViewerMedia,

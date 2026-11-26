@@ -5,16 +5,18 @@
   },
   "comfyui-media-feed_placement": {
     "name": "配置",
-    "tooltip": "フローティング表示時のMedia Feedパネルの位置を選びます。",
+    "tooltip": "フローティング表示時のMedia Feedパネルの位置を選びます。ツールバーのグリップをドラッグすると好きな位置に移動でき、パネルの辺をドラッグすると大きさを変えられます。",
     "options": {
       "Bottom": "下",
       "Top": "上",
       "Left": "左",
       "Right": "右",
+      "Free": "自由配置",
       "bottom": "下",
       "top": "上",
       "left": "左",
-      "right": "右"
+      "right": "右",
+      "free": "自由配置"
     }
   },
   "comfyui-media-feed_follow-latest": {
