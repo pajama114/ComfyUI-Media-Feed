@@ -88,7 +88,12 @@ export const FREE_PANEL_UNDOCK_MAX_RATIO = 0.6;
 // Docked panels move only after a deliberate drag; free panels follow at once.
 export const PANEL_UNDOCK_THRESHOLD = 24;
 export const PANEL_MOVE_THRESHOLD = 3;
-export const PANEL_DOCK_SNAP_DISTANCE = 48;
+export const PANEL_DOCK_SNAP_DISTANCE = 96;
+// A drop zone the drag starts in arms after moving this far toward its edge.
+export const PANEL_DOCK_ARM_DISTANCE = 12;
+// Frameless and Compact outline the panel while it moves or resizes, then
+// keep the outline briefly so the new bounds stay visible.
+export const PANEL_FRAME_HIDE_DELAY_MS = 1000;
 export const PANEL_KEYBOARD_STEP = 10;
 export const PANEL_KEYBOARD_LARGE_STEP = 50;
 export const METADATA_POSITIONS = new Set(["left", "right"]);

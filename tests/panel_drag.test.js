@@ -186,4 +186,10 @@ test("dropping near a workspace edge targets the closest dock", () => {
   assert.equal(actions.dockTargetAt(110, 400, workspace), "left");
   assert.equal(actions.dockTargetAt(1150, 60, workspace), "right");
   assert.equal(actions.dockTargetAt(600, 400, workspace), null);
+  assert.equal(actions.dockTargetAt(110, 840, workspace), "bottom");
+  assert.equal(
+    actions.dockTargetAt(110, 400, workspace, new Set(["left"])),
+    null,
+    "a zone the drag started in stays inactive until the pointer leaves it",
+  );
 });

@@ -473,6 +473,27 @@ export function mediaFeedBaseStyles({
       background: color-mix(in srgb, var(--cmf-accent) 45%, transparent);
     }
 
+    /* Frameless and Compact show their bounds only while they are being moved
+       or resized. Inset shadows keep the layout unchanged. */
+    .cmf-root.cmf-fallback:is([data-feed-style="frameless"], [data-feed-style="compact"]):not([data-collapsed="true"]) {
+      transition: box-shadow 200ms ease, background-color 200ms ease;
+    }
+
+    .cmf-root.cmf-fallback:is([data-feed-style="frameless"], [data-feed-style="compact"])[data-frame-visible="true"]:not([data-collapsed="true"]) {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cmf-accent) 40%, transparent);
+      background: color-mix(in srgb, var(--cmf-bg) 18%, transparent);
+    }
+
+    .cmf-root.cmf-fallback:is([data-feed-style="frameless"], [data-feed-style="compact"])[data-frame-visible="true"] .cmf-resize-handle:not(:hover, [data-active="true"]) {
+      background: color-mix(in srgb, var(--cmf-accent) 22%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cmf-root.cmf-fallback:is([data-feed-style="frameless"], [data-feed-style="compact"]) {
+        transition: none;
+      }
+    }
+
     .cmf-dock-preview {
       position: fixed;
       z-index: 9;

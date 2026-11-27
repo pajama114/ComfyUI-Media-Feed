@@ -9,7 +9,9 @@ import {
   FALLBACK_MIN_TOP_INSET,
   FREE_PANEL_MIN_LENGTH,
   FREE_PANEL_UNDOCK_MAX_RATIO,
+  PANEL_DOCK_ARM_DISTANCE,
   PANEL_DOCK_SNAP_DISTANCE,
+  PANEL_FRAME_HIDE_DELAY_MS,
   PANEL_KEYBOARD_LARGE_STEP,
   PANEL_KEYBOARD_STEP,
   PANEL_MOVE_THRESHOLD,
@@ -41,6 +43,23 @@ export function installPanelDrag(context) {
   const { ICONS, state, runtime, actions } = context;
 
   let drag = null;
+  let frameHideTimer = 0;
+
+  function showPanelFrame() {
+    window.clearTimeout(frameHideTimer);
+    frameHideTimer = 0;
+    const root = floatingRoot();
+    if (root) root.dataset.frameVisible = "true";
+  }
+
+  function hidePanelFrameLater() {
+    window.clearTimeout(frameHideTimer);
+    frameHideTimer = window.setTimeout(() => {
+      frameHideTimer = 0;
+      const root = floatingRoot();
+      if (root && !drag) delete root.dataset.frameVisible;
+    }, PANEL_FRAME_HIDE_DELAY_MS);
+  }
 
   function floatingRoot() {
     return runtime.floatingView?.root || null;
@@ -184,12 +203,20 @@ export function installPanelDrag(context) {
     preview.hidden = false;
   }
 
-  function dockTargetAt(x, y, ws) {
+  function dockZonesAt(x, y, ws) {
     const distances = { top: y - ws.top, bottom: ws.bottom - y, left: x - ws.left, right: ws.right - x };
+    return new Map(EDGES
+      .filter((edge) => distances[edge] <= PANEL_DOCK_SNAP_DISTANCE)
+      .map((edge) => [edge, distances[edge]]));
+  }
+
+  // Zones listed in `disarmed` are ignored; see moveTo.
+  function dockTargetAt(x, y, ws, disarmed = new Set()) {
+    const distances = dockZonesAt(x, y, ws);
     let target = null;
-    for (const edge of EDGES) {
-      if (distances[edge] > PANEL_DOCK_SNAP_DISTANCE) continue;
-      if (!target || distances[edge] < distances[target]) target = edge;
+    for (const edge of distances.keys()) {
+      if (disarmed.has(edge)) continue;
+      if (!target || distances.get(edge) < distances.get(target)) target = edge;
     }
     return target;
   }
@@ -226,7 +253,16 @@ export function installPanelDrag(context) {
       if (state.placement !== "free") undock();
     }
     const ws = workspaceRect();
-    showDockPreview(dockTargetAt(event.clientX, event.clientY, ws));
+    // The grip can start inside a neighboring edge's zone, such as the left
+    // zone of a bottom feed. That zone arms once the pointer heads toward its
+    // edge, or leaves it, so dragging away never docks there by accident.
+    const zones = dockZonesAt(event.clientX, event.clientY, ws);
+    for (const [edge, startDistance] of drag.disarmedZones) {
+      if (!zones.has(edge) || zones.get(edge) <= startDistance - PANEL_DOCK_ARM_DISTANCE) {
+        drag.disarmedZones.delete(edge);
+      }
+    }
+    showDockPreview(dockTargetAt(event.clientX, event.clientY, ws, drag.disarmedZones));
     setFreePanelPixels({ left: event.clientX - drag.grabX, top: event.clientY - drag.grabY }, ws);
   }
 
@@ -319,8 +355,11 @@ export function installPanelDrag(context) {
       startItemHeight: state.itemHeight,
       active: kind === "resize",
       dockTarget: null,
+      disarmedZones: kind === "move" ? dockZonesAt(event.clientX, event.clientY, workspaceRect()) : new Map(),
     };
     element.setPointerCapture?.(event.pointerId);
+    // Show the bounds as soon as the panel is grabbed, before it moves.
+    showPanelFrame();
     if (kind === "resize") {
       element.dataset.active = "true";
       setDraggingState("resize", resizeCursor(edges));
@@ -344,6 +383,7 @@ export function installPanelDrag(context) {
     if (current.element.hasPointerCapture?.(current.pointerId)) {
       current.element.releasePointerCapture(current.pointerId);
     }
+    hidePanelFrameLater();
     if (!current.active) return;
 
     if (cancel) {
