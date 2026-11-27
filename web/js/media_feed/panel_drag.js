@@ -29,7 +29,6 @@ const TOP_PLACEMENT_OFFSET = 13;
 const TOP_EDGE_LIFT = 30;
 const VERTICAL_PANEL_EXTRA_WIDTH = 28;
 const VERTICAL_PANEL_MIN_WIDTH = 156;
-const VERTICAL_PANEL_MAX_WIDTH = 260;
 const HORIZONTAL_PANEL_EXTRA_HEIGHT = 72;
 
 function clamp(value, min, max) {
@@ -159,11 +158,7 @@ export function installPanelDrag(context) {
     const horizontalThickness = drag?.startVertical === false && currentRect
       ? currentRect.height
       : state.itemHeight + HORIZONTAL_PANEL_EXTRA_HEIGHT;
-    const verticalThickness = clamp(
-      state.itemWidth + VERTICAL_PANEL_EXTRA_WIDTH,
-      VERTICAL_PANEL_MIN_WIDTH,
-      VERTICAL_PANEL_MAX_WIDTH,
-    );
+    const verticalThickness = Math.max(VERTICAL_PANEL_MIN_WIDTH, state.itemWidth + VERTICAL_PANEL_EXTRA_WIDTH);
 
     if (placement === "bottom") {
       const bottom = height - cssPixels(root, "--cmf-placement-bottom", FALLBACK_BOTTOM_PLACEMENT_GAP);

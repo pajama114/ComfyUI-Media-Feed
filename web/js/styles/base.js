@@ -84,7 +84,7 @@ export function mediaFeedBaseStyles({
 
     .cmf-root.cmf-fallback[data-orientation="vertical"] {
       top: var(--cmf-placement-top);
-      width: clamp(156px, calc(var(--cmf-item-width) + 28px), 260px);
+      width: max(156px, calc(var(--cmf-item-width) + 28px));
       height: auto;
       min-height: 0;
       padding-right: 6px;

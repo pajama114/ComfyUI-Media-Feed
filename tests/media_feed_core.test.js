@@ -427,7 +427,7 @@ test("settings normalization and feed geometry remain bounded", () => {
   assert.equal(state.loopVideos, true);
   assert.equal(state.loopAudio, false);
   assert.equal(actions.normalizeThumbnailHeight(1), 96);
-  assert.equal(actions.normalizeThumbnailHeight(999), 220);
+  assert.equal(actions.normalizeThumbnailHeight(999), 400);
   assert.equal(actions.normalizePlacement("LEFT"), "left");
   assert.equal(actions.normalizePlacement("diagonal"), "bottom");
   assert.equal(actions.normalizeBooleanSetting("True"), true);
@@ -487,7 +487,7 @@ test("Compact persists alongside existing feed styles and uses Default media geo
 
     for (const placement of ["top", "bottom", "left", "right", "free"]) {
       state.placement = placement;
-      for (const size of [96, 143, 220]) {
+      for (const size of [96, 143, 220, 400]) {
         actions.applyThumbnailHeight(size);
         const geometry = () => [actions.feedCardTopOffset(), actions.viewportHeight(), actions.railHeight(), actions.horizontalContentWidth(20)];
         actions.applyFeedStyle("default");
@@ -617,10 +617,10 @@ test("side feed size slider drag ignores its own resize", () => {
   sizeSlider.emit("pointermove", { pointerId: 1, clientX: 170 });
   assert.equal(heights.at(-1), afterMove, "the same pointer position keeps the same size after resizing");
   sizeSlider.emit("pointermove", { pointerId: 1, clientX: 1000 });
-  assert.equal(heights.at(-1), 220);
+  assert.equal(heights.at(-1), 400);
   sizeSlider.emit("lostpointercapture");
   sizeSlider.emit("pointermove", { pointerId: 1, clientX: 108 });
-  assert.equal(heights.at(-1), 220, "moves after release are ignored");
+  assert.equal(heights.at(-1), 400, "moves after release are ignored");
 });
 
 test("horizontal Compact controls remain reachable across long transparent gaps without revealing from outside", (t) => {
