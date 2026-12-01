@@ -230,7 +230,9 @@ export function installSettings(context) {
   function setPlacement(nextPlacement) {
     const previousPlacement = state.placement;
     applyPlacement(nextPlacement);
-    if (state.placement === "free" && previousPlacement !== "free") {
+    // ComfyUI replays the stored value before setup loads the saved free
+    // panel, so only a change made after setup records the dock to return to.
+    if (runtime.setupComplete && state.placement === "free" && previousPlacement !== "free") {
       // Remember where a free panel returns to when its grip is double-clicked.
       state.freePanel = { ...state.freePanel, dock: actions.normalizeDockedPlacement(previousPlacement) };
       actions.saveFreePanel();

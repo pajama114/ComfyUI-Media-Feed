@@ -452,6 +452,12 @@ export function mediaFeedBaseStyles({
       display: block;
     }
 
+    /* Docked Frameless and Compact feeds leave their invisible canvas-facing
+       edge to the canvas; the size slider sets their thickness instead. */
+    .cmf-root.cmf-fallback:not([data-feed-style="default"]):not([data-placement="free"]) .cmf-resize-handle[data-edge] {
+      display: none;
+    }
+
     /* Corners sit above the edge strips and resize both directions at once. */
     .cmf-resize-corner {
       z-index: 5;

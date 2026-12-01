@@ -12,6 +12,7 @@ export function createMediaFeedRuntime() {
     activeAudioWaveformLoads: 0,
     floatingView: null,
     floatingWorkspaceResizeObserver: null,
+    floatingRootResizeObserver: null,
     floatingWorkspaceMutationObserver: null,
     floatingWorkspaceElement: null,
     floatingCanvasControlsResizeObserver: null,

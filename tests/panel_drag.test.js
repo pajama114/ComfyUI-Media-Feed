@@ -91,7 +91,10 @@ test("free panel geometry normalizes stored fractions and keeps the dock to retu
 
 test("free placement persists with its orientation and remembers the previous edge", () => {
   withWindow(() => {
-    const { actions, state } = createContext();
+    const { actions, state, runtime } = createContext();
+    // A placement chosen by the user after setup.
+    runtime.setupComplete = true;
+    actions.syncFloatingPanel = () => {};
     actions.setPlacement("left");
     state.freePanel = { ...state.freePanel, orientation: "vertical", x: 0.5, y: 0.45, length: 0.5 };
     actions.setPlacement("free");
@@ -192,4 +195,93 @@ test("dropping near a workspace edge targets the closest dock", () => {
     null,
     "a zone the drag started in stays inactive until the pointer leaves it",
   );
+});
+
+test("the placement replayed before setup keeps the saved free panel", () => {
+  withWindow(() => {
+    const { actions, state, runtime } = createContext();
+    const saved = { x: 0.1, y: 0.2, length: 0.3, orientation: "vertical", dock: "left" };
+    window.localStorage.setItem("comfyui-media-feed:placement", "free");
+    window.localStorage.setItem("comfyui-media-feed:free-panel", JSON.stringify(saved));
+
+    // ComfyUI calls onChange with the stored value while registering settings.
+    runtime.placementSettingSeen = true;
+    actions.setPlacement("free");
+    actions.loadSettings();
+
+    assert.equal(state.placement, "free");
+    assert.deepEqual(state.freePanel, saved);
+    assert.deepEqual(JSON.parse(window.localStorage.getItem("comfyui-media-feed:free-panel")), saved);
+  });
+});
+
+test("panel size changes refit only free panels inside the workspace", () => {
+  withWindow(() => {
+    const { actions, state } = createContext();
+    let frames = 0;
+    window.requestAnimationFrame = () => ++frames;
+    state.placement = "bottom";
+    actions.scheduleFreePanelBoundsUpdate();
+    assert.equal(frames, 0, "docked panels are anchored by CSS");
+    state.placement = "free";
+    actions.scheduleFreePanelBoundsUpdate();
+    assert.equal(frames, 1);
+
+    // A taller panel near the bottom is shown inside the workspace while the
+    // stored position stays where the user left it.
+    state.freePanel = { x: 0.25, y: 0.8, length: 0.5, orientation: "horizontal", dock: "bottom" };
+    const root = createRoot({ width: 800, height: 472 });
+    actions.applyFreePanelGeometry(root, { left: 0, top: 40, right: 1600, bottom: 900, width: 1600, height: 860 });
+    assert.equal(root.properties.get("--cmf-free-top"), "428px");
+    assert.equal(state.freePanel.y, 0.8);
+  });
+});
+
+test("only the pointer that started a drag can end it", () => {
+  const originalDocument = globalThis.document;
+  const createElement = () => {
+    const listeners = new Map();
+    return {
+      dataset: {},
+      style: {},
+      setAttribute() {},
+      addEventListener: (type, listener) => listeners.set(type, listener),
+      dispatch: (type, event) => listeners.get(type)?.({ preventDefault() {}, stopPropagation() {}, ...event }),
+      setPointerCapture() {},
+    };
+  };
+  globalThis.document = { createElement, querySelector: () => null, documentElement: { dataset: {} }, body: { appendChild() {} } };
+  try {
+    withWindow(() => {
+      Object.assign(window, { addEventListener() {}, removeEventListener() {}, setTimeout: () => 1, clearTimeout() {} });
+      const { actions, state, runtime } = createContext();
+      state.placement = "free";
+      const spacer = createElement();
+      const toolbar = { prepend() {}, querySelector: () => spacer };
+      const root = createRoot({ left: 100, top: 100, right: 900, bottom: 300, width: 800, height: 200 });
+      Object.assign(root, { querySelector: () => toolbar, appendChild() {} });
+      runtime.floatingView = { root };
+      actions.floatingWorkspaceTarget = () => null;
+      const handles = [];
+      const create = document.createElement;
+      document.createElement = () => {
+        const element = create();
+        handles.push(element);
+        return element;
+      };
+      actions.bindFloatingPanelFrame({ root });
+      const bottom = handles.find((element) => element.dataset.edge === "bottom");
+
+      bottom.dispatch("pointerdown", { button: 0, pointerId: 1, clientX: 500, clientY: 300 });
+      assert.equal(bottom.dataset.active, "true");
+      bottom.dispatch("pointerup", { pointerId: 2 });
+      bottom.dispatch("pointercancel", { pointerId: 2 });
+      bottom.dispatch("lostpointercapture", { pointerId: 2 });
+      assert.equal(bottom.dataset.active, "true", "a second touch leaves the drag running");
+      bottom.dispatch("pointerup", { pointerId: 1 });
+      assert.equal(bottom.dataset.active, undefined);
+    });
+  } finally {
+    globalThis.document = originalDocument;
+  }
 });

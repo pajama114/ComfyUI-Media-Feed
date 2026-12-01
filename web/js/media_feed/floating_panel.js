@@ -30,7 +30,11 @@ export function installFloatingPanel(context) {
     const view = createView(root, "floating");
     runtime.floatingView = view;
     actions.bindFloatingPanelFrame(view);
-  
+    // Thumbnail size and style changes resize the panel without resizing the
+    // workspace, so a free panel is kept inside the workspace from here.
+    runtime.floatingRootResizeObserver = new ResizeObserver(scheduleFreePanelBoundsUpdate);
+    runtime.floatingRootResizeObserver.observe(root);
+
     const collapseButton = root.querySelector(".cmf-collapse");
     collapseButton.hidden = false;
     function syncCollapseButton(collapsed) {
@@ -222,6 +226,11 @@ export function installFloatingPanel(context) {
     runtime.floatingBoundsAnimationFrame = window.requestAnimationFrame(updateFloatingPanelBounds);
   }
   
+  // Docked panels are anchored by CSS and need no update when only they resize.
+  function scheduleFreePanelBoundsUpdate() {
+    if (state.placement === "free") scheduleFloatingPanelBoundsUpdate();
+  }
+
   function watchFloatingPanelBounds() {
     const target = floatingWorkspaceTarget();
     if (target !== runtime.floatingWorkspaceElement) {
@@ -284,6 +293,7 @@ export function installFloatingPanel(context) {
     updateFloatingTopControlsInset,
     updateFloatingPanelBounds,
     scheduleFloatingPanelBoundsUpdate,
+    scheduleFreePanelBoundsUpdate,
     watchFloatingPanelBounds,
     syncFloatingPanel,
   });

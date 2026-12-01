@@ -393,12 +393,24 @@ export function installPanelDrag(context) {
     savePanelState(current.startPlacement);
   }
 
+  // Only the pointer that started the drag can end it, so a second touch
+  // lifting from the same handle does not drop the panel mid-drag.
+  function isDragPointer(event) {
+    return Boolean(drag) && event.pointerId === drag.pointerId;
+  }
+
   function bindDragElement(element, start) {
     element.addEventListener("pointerdown", start);
     element.addEventListener("pointermove", handleDragMove);
-    element.addEventListener("pointerup", () => endDrag());
-    element.addEventListener("pointercancel", () => endDrag({ cancel: true }));
-    element.addEventListener("lostpointercapture", () => endDrag());
+    element.addEventListener("pointerup", (event) => {
+      if (isDragPointer(event)) endDrag();
+    });
+    element.addEventListener("pointercancel", (event) => {
+      if (isDragPointer(event)) endDrag({ cancel: true });
+    });
+    element.addEventListener("lostpointercapture", (event) => {
+      if (isDragPointer(event)) endDrag();
+    });
   }
 
   function returnToDock() {
