@@ -293,7 +293,7 @@ export const mediaFeedViewerStyles = `    .cmf-viewer {
       grid-column: 1;
     }
 
-    /* Fills the grid gap beside the metadata panel; only the centre line shows. */
+    /* Fills the grid gap beside the metadata panel; the line marks the panel's edge. */
     .cmf-metadata-resizer {
       display: none;
       position: absolute;
@@ -316,13 +316,17 @@ export const mediaFeedViewerStyles = `    .cmf-viewer {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 50%;
+      left: 100%;
       width: 2px;
       border-radius: 1px;
       background: var(--cmf-accent);
       opacity: 0;
       transform: translateX(-50%);
       transition: opacity 120ms ease;
+    }
+
+    .cmf-viewer-body[data-metadata-position="left"] .cmf-metadata-resizer::before {
+      left: 0;
     }
 
     .cmf-metadata-resizer:hover::before,
